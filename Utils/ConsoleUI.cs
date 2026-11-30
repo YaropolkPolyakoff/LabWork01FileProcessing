@@ -6,7 +6,7 @@ namespace ZooTicketSystem.Utils
     /// <summary>
     /// Отвечает за вывод информации в консоль
     /// </summary>
-    public class ConsoleUI : IUserInterface
+    public class ConsoleUI
     {
         // ──────────────────── Ввод данных из консоли ────────────────────
 

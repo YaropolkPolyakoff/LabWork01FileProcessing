@@ -1,30 +1,31 @@
 using System;
 using System.Collections.Generic;
 using ZooTicketSystem.Models;
-using ZooTicketSystem.Utils;
+using ZooTicketSystem.Services;
 
-namespace ZooTicketSystem.Services
+namespace ZooTicketSystem.Utils
 {
     /// <summary>
     /// Координирует шаги бизнес-сценария бронирования билетов в зоопарк.
-    /// Единственная ответственность: управление последовательностью шагов бронирования.
+    /// Presentation Layer: управляет последовательностью шагов бронирования,
+    /// напрямую использует ConsoleUI и обращается к бизнес-логике через интерфейсы.
     /// </summary>
     public class BookingOrchestrator
     {
         private readonly string _animalListArgument;
         private readonly IZooService _zooService;
-        private readonly IUserInterface _userInterface;
+        private readonly ConsoleUI _ui;
         private readonly IReportGenerator _reportGenerator;
 
         public BookingOrchestrator(
             string animalListArgument,
             IZooService zooService,
-            IUserInterface userInterface,
+            ConsoleUI ui,
             IReportGenerator reportGenerator)
         {
             _animalListArgument = animalListArgument;
             _zooService = zooService ?? throw new ArgumentNullException(nameof(zooService));
-            _userInterface = userInterface ?? throw new ArgumentNullException(nameof(userInterface));
+            _ui = ui ?? throw new ArgumentNullException(nameof(ui));
             _reportGenerator = reportGenerator ?? throw new ArgumentNullException(nameof(reportGenerator));
         }
 
@@ -39,7 +40,7 @@ namespace ZooTicketSystem.Services
 
             if (orderedTickets.Count == 0)
             {
-                _userInterface.DisplayNoTicketsSelected();
+                _ui.DisplayNoTicketsSelected();
                 return;
             }
 
@@ -47,18 +48,18 @@ namespace ZooTicketSystem.Services
 
             if (!ConfirmPayment(transaction))
             {
-                _userInterface.DisplayPaymentCancelled();
+                _ui.DisplayPaymentCancelled();
                 return;
             }
 
             _zooService.ConfirmPurchase(transaction);
-            _userInterface.DisplayTransactionSuccess();
+            _ui.DisplayTransactionSuccess();
             OutputResults(_zooService, transaction);
         }
 
         private void SetupZoo(IZooService svc)
         {
-            _userInterface.DisplayZooSetupHeader();
+            _ui.DisplayZooSetupHeader();
             List<Animal> animalList = FileHelper.LoadAnimalsByType(_animalListArgument);
 
             Zoo facility = svc.GetZoo();
@@ -67,48 +68,48 @@ namespace ZooTicketSystem.Services
                 facility.AddAnimal(animal);
             }
 
-            _userInterface.DisplayAnimalsAdded(animalList.Count);
+            _ui.DisplayAnimalsAdded(animalList.Count);
 
             if (animalList.Count > 0)
             {
-                _userInterface.DisplayAnimalsInfo(svc.GetAnimalsInfo());
+                _ui.DisplayAnimalsInfo(svc.GetAnimalsInfo());
             }
         }
 
         private Customer GetCustomerFromConsole()
         {
-            _userInterface.DisplayCustomerHeader();
-            string name = _userInterface.ReadNonEmptyLine(
+            _ui.DisplayCustomerHeader();
+            string name = _ui.ReadNonEmptyLine(
                 "Введите ваше имя: ",
                 "Имя не может быть пустым. Введите ваше имя: ");
 
-            int age = _userInterface.ReadPositiveInteger(
+            int age = _ui.ReadPositiveInteger(
                 "Введите ваш возраст: ",
                 "Введите корректный возраст (положительное число): ");
 
-            string email = _userInterface.ReadEmail(
+            string email = _ui.ReadEmail(
                 "Введите ваш email: ",
                 "Введите корректный email: ");
 
-            string phone = _userInterface.ReadOptionalLine(
+            string phone = _ui.ReadOptionalLine(
                 "Введите ваш телефон (или нажмите Enter для пропуска): ");
 
             Customer person = new Customer(name, age, email, phone);
-            string category = _userInterface.GetCustomerCategory(person);
-            _userInterface.DisplayCustomerCategory(person, category);
+            string category = _ui.GetCustomerCategory(person);
+            _ui.DisplayCustomerCategory(person, category);
             return person;
         }
 
         private List<Ticket> SelectTicketsInteractively(IZooService zooService)
         {
-            _userInterface.DisplayStepHeader("Шаг 3: Формирование билетов");
-            _userInterface.DisplayTicketOptions();
+            _ui.DisplayStepHeader("Шаг 3: Формирование билетов");
+            _ui.DisplayTicketOptions();
 
             List<Ticket> resultTickets = new List<Ticket>();
 
             while (true)
             {
-                string input = _userInterface.ReadOptionalLine(
+                string input = _ui.ReadOptionalLine(
                     "\nВыберите тип билета (1-4) или 0 для завершения: ");
 
                 if (input == "0")
@@ -116,45 +117,45 @@ namespace ZooTicketSystem.Services
                     break;
                 }
 
-                if (_userInterface.TryReadTicketTypeChoice(input, out TicketType selectedType))
+                if (_ui.TryReadTicketTypeChoice(input, out TicketType selectedType))
                 {
                     Ticket ticket = zooService.CreateTicket(selectedType.Value);
                     resultTickets.Add(ticket);
-                    _userInterface.DisplayTicketAdded(ticket.Type, ticket.BasePrice);
+                    _ui.DisplayTicketAdded(ticket.Type, ticket.BasePrice);
                 }
                 else
                 {
-                    _userInterface.DisplayInvalidTicketChoice();
+                    _ui.DisplayInvalidTicketChoice();
                 }
             }
 
-            _userInterface.DisplayTicketsCount(resultTickets.Count);
+            _ui.DisplayTicketsCount(resultTickets.Count);
             return resultTickets;
         }
 
         private Purchase ExecuteTransaction(IZooService svc, Customer buyer, List<Ticket> items)
         {
-            _userInterface.DisplayTransactionHeader();
+            _ui.DisplayTransactionHeader();
             Purchase order = svc.CreatePurchase(buyer, items, DateTime.Now);
-            _userInterface.DisplayTransactionId(order.ConfirmationNumber);
+            _ui.DisplayTransactionId(order.ConfirmationNumber);
             return order;
         }
 
         private bool ConfirmPayment(Purchase order)
         {
-            _userInterface.DisplayOrderSummary(order);
-            return _userInterface.ReadYesNoConfirmation("\nПодтвердите оплату (да/нет): ");
+            _ui.DisplayOrderSummary(order);
+            return _ui.ReadYesNoConfirmation("\nПодтвердите оплату (да/нет): ");
         }
 
         private void OutputResults(IZooService svc, Purchase order)
         {
-            _userInterface.DisplayOutputHeader();
+            _ui.DisplayOutputHeader();
             string document = _reportGenerator.GeneratePurchaseConfirmation(order);
-            _userInterface.DisplayDocument(document);
+            _ui.DisplayDocument(document);
 
-            if (_userInterface.ReadYesNoConfirmation("\nСохранить подтверждение в файл? (да/нет): "))
+            if (_ui.ReadYesNoConfirmation("\nСохранить подтверждение в файл? (да/нет): "))
             {
-                string filename = _userInterface.ReadOptionalLine(
+                string filename = _ui.ReadOptionalLine(
                     "Введите имя файла (или нажмите Enter для 'purchase_confirmation.txt'): ");
 
                 if (string.IsNullOrEmpty(filename))
@@ -165,11 +166,11 @@ namespace ZooTicketSystem.Services
                 try
                 {
                     FileHelper.WriteOutputToFile(filename, document);
-                    _userInterface.DisplayFileSaved(filename);
+                    _ui.DisplayFileSaved(filename);
                 }
                 catch (Exception ex)
                 {
-                    _userInterface.DisplayFileSaveError(ex.Message);
+                    _ui.DisplayFileSaveError(ex.Message);
                 }
             }
         }
