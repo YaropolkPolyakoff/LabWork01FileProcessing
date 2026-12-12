@@ -1,34 +1,44 @@
 using System;
 using ZooTicketSystem.Models;
 
+
 namespace ZooTicketSystem.Utils
 {
-    /// <summary>
-    /// Отвечает за вывод информации в консоль
-    /// </summary>
     public class ConsoleUI
     {
-        // ──────────────────── Ввод данных из консоли ────────────────────
+        public TicketType? ParseTicketTypeChoice(string input)
+        {
+            TicketType[] values = Enum.GetValues<TicketType>();
+            if (int.TryParse(input?.Trim(), out int index) && index >= 1 && index <= values.Length)
+            {
+                return values[index - 1];
+            }
+            return null;
+        }
 
-        /// <summary>
-        /// Запрашивает строку, пока пользователь не введёт непустое значение.
-        /// </summary>
+        public bool ReadYesNoConfirmation(string prompt)
+        {
+            string answer = ReadOptionalLine(prompt) ?? string.Empty;
+            return answer.Equals("да", StringComparison.CurrentCultureIgnoreCase)
+                || answer.Equals("д", StringComparison.CurrentCultureIgnoreCase)
+                || answer.Equals("yes", StringComparison.CurrentCultureIgnoreCase)
+                || answer.Equals("y", StringComparison.CurrentCultureIgnoreCase);
+        }
+
         public string ReadNonEmptyLine(string prompt, string errorMessage)
         {
             Console.Write(prompt);
-            string text = Console.ReadLine()?.Trim();
-            while (string.IsNullOrWhiteSpace(text))
+            string input = Console.ReadLine()?.Trim();
+
+            while (string.IsNullOrWhiteSpace(input))
             {
                 Console.Write(errorMessage);
-                text = Console.ReadLine()?.Trim();
+                input = Console.ReadLine()?.Trim();
             }
-            return text;
+
+            return input;
         }
 
-        /// <summary>
-        /// Запрашивает целое положительное число, повторяя запрос при ошибке.
-        /// Использует встроенный int.TryParse вместо отдельного класса-парсера.
-        /// </summary>
         public int ReadPositiveInteger(string prompt, string errorMessage)
         {
             Console.Write(prompt);
@@ -46,9 +56,6 @@ namespace ZooTicketSystem.Utils
             return parsed;
         }
 
-        /// <summary>
-        /// Запрашивает email-адрес, проверяя наличие символа «@».
-        /// </summary>
         public string ReadEmail(string prompt, string errorMessage)
         {
             Console.Write(prompt);
@@ -61,46 +68,11 @@ namespace ZooTicketSystem.Utils
             return email;
         }
 
-        /// <summary>
-        /// Запрашивает строку, допуская пустой ввод.
-        /// </summary>
         public string ReadOptionalLine(string prompt)
         {
             Console.Write(prompt);
             return Console.ReadLine()?.Trim();
         }
-
-        /// <summary>
-        /// Запрашивает подтверждение и возвращает true для «да/д/yes/y».
-        /// </summary>
-        public bool ReadYesNoConfirmation(string prompt)
-        {
-            string answer = ReadOptionalLine(prompt) ?? string.Empty;
-            return answer.Equals("да",  StringComparison.CurrentCultureIgnoreCase)
-                || answer.Equals("д",   StringComparison.CurrentCultureIgnoreCase)
-                || answer.Equals("yes", StringComparison.CurrentCultureIgnoreCase)
-                || answer.Equals("y",   StringComparison.CurrentCultureIgnoreCase);
-        }
-
-        /// <summary>
-        /// Пытается разобрать строку с порядковым номером (1..N) в значение TicketType.
-        /// Список типов получается динамически через Enum.GetValues — добавление
-        /// нового значения в перечисление не требует правок этого метода.
-        /// Возвращает true и заполняет ticketType при успехе, false при некорректном вводе.
-        /// </summary>
-        public bool TryReadTicketTypeChoice(string input, out TicketType ticketType)
-        {
-            TicketType[] values = Enum.GetValues<TicketType>();
-            if (int.TryParse(input?.Trim(), out int index) && index >= 1 && index <= values.Length)
-            {
-                ticketType = values[index - 1];
-                return true;
-            }
-            ticketType = default;
-            return false;
-        }
-
-        // ──────────────────── Вывод данных в консоль ────────────────────
 
         public void DisplayStepHeader(string stepTitle)
         {
@@ -135,14 +107,14 @@ namespace ZooTicketSystem.Utils
             Console.WriteLine("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
             Console.WriteLine($"Покупатель: {order.Customer.Name}");
             Console.WriteLine($"Количество билетов: {order.Tickets.Count}");
-            
+
             Console.WriteLine("\nСостав заказа:");
             for (int i = 0; i < order.Tickets.Count; i++)
             {
                 Ticket ticket = order.Tickets[i];
                 Console.WriteLine($"  {i + 1}. {ticket.Type} - {ticket.BasePrice} руб.");
             }
-            
+
             Console.WriteLine($"\nИТОГО К ОПЛАТЕ: {order.TotalAmount} руб.");
             Console.WriteLine("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
         }
@@ -171,7 +143,7 @@ namespace ZooTicketSystem.Utils
         public void DisplayWelcomeBanner()
         {
             Console.WriteLine("###############################################");
-            Console.WriteLine("#  Zoo Ticket Booking System v1.0           #");
+            Console.WriteLine("#    Система бронирования билетов Зоопарка    #");
             Console.WriteLine("###############################################");
             Console.WriteLine();
         }
@@ -218,9 +190,6 @@ namespace ZooTicketSystem.Utils
             Console.WriteLine(">>> Шаг 2: Загрузка данных клиента");
         }
 
-        /// <summary>
-        /// Возвращает социальную категорию клиента, делегируя определение самому объекту Customer.
-        /// </summary>
         public string GetCustomerCategory(Customer person)
         {
             return person.GetAgeCategory();
