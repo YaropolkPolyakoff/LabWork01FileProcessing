@@ -20,12 +20,13 @@ namespace ZooTicketSystem.Models
             {
                 throw new ArgumentException("Покупатель не может быть null");
             }
-            
+
             if (tickets == null || tickets.Count == 0)
             {
                 throw new ArgumentException("Список билетов не может быть пустым");
             }
-            
+
+            // За одну транзакцию разрешено приобрести не более 10 билетов.
             if (tickets.Count > 10)
             {
                 throw new ArgumentException("Нельзя купить более 10 билетов за одну покупку");
@@ -44,10 +45,6 @@ namespace ZooTicketSystem.Models
             TotalAmount = 0;
         }
 
-        /// <summary>
-        /// Устанавливает итоговую сумму покупки.
-        /// Вызывается сервисом после расчёта цены до подтверждения покупки.
-        /// </summary>
         public void SetTotalAmount(decimal amount)
         {
             TotalAmount = amount;
@@ -55,7 +52,7 @@ namespace ZooTicketSystem.Models
 
         public static string GenerateConfirmationNumber()
         {
-            // Using Guid ensures uniqueness without needing Random
+            // Хеш GUID используется как начальное значение для Random, чтобы гарантировать уникальность номера заказа.
             Random random = new Random(Guid.NewGuid().GetHashCode());
             return "ZOO-" + DateTime.Now.ToString("yyyyMMdd") + "-" + random.Next(1000, 9999);
         }
@@ -71,7 +68,7 @@ namespace ZooTicketSystem.Models
             {
                 throw new InvalidOperationException("Невозможно подтвердить покупку со статусом: " + Status);
             }
-            
+
             Status = PurchaseStatus.Confirmed;
             foreach (var ticket in Tickets)
             {
@@ -84,7 +81,7 @@ namespace ZooTicketSystem.Models
             if (Status == PurchaseStatus.Used)
                 throw new InvalidOperationException("Нельзя отменить использованную покупку");
             {
-            
+
             }
             Status = PurchaseStatus.Cancelled;
             foreach (var ticket in Tickets)

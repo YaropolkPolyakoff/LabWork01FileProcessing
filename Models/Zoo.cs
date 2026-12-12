@@ -19,17 +19,17 @@ namespace ZooTicketSystem.Models
             {
                 throw new ArgumentException("Название зоопарка не может быть пустым");
             }
-            
+
             if (openingHour < 0 || openingHour > 23)
             {
                 throw new ArgumentException("Час открытия должен быть от 0 до 23");
             }
-            
+
             if (closingHour < 0 || closingHour > 23)
             {
                 throw new ArgumentException("Час закрытия должен быть от 0 до 23");
             }
-            
+
             if (closingHour <= openingHour)
             {
                 throw new ArgumentException("Час закрытия должен быть позже часа открытия");
@@ -39,6 +39,7 @@ namespace ZooTicketSystem.Models
             OpeningHour = openingHour;
             ClosingHour = closingHour;
             _animals = new List<Animal>();
+            // Понедельник является санитарным днём и зоопарк в этот день закрыт.
             _closedDays = new List<System.DayOfWeek> { System.DayOfWeek.Monday };
         }
 
@@ -48,7 +49,7 @@ namespace ZooTicketSystem.Models
             {
                 throw new ArgumentException("Животное не может быть null");
             }
-            
+
             _animals.Add(animal);
         }
 
@@ -57,10 +58,12 @@ namespace ZooTicketSystem.Models
             return !_closedDays.Contains(date.DayOfWeek);
         }
 
+        // Метод используется в PricingService для применения наценки 15% в выходные дни.
         public bool IsWeekend(DateTime date)
         {
-            return date.DayOfWeek == System.DayOfWeek.Saturday || 
+            return date.DayOfWeek == System.DayOfWeek.Saturday ||
                    date.DayOfWeek == System.DayOfWeek.Sunday;
         }
     }
+}
 

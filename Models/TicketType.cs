@@ -1,13 +1,11 @@
 namespace ZooTicketSystem.Models
 {
-    /// <summary>
-    /// Тип билета
-    /// </summary>
     public enum TicketType
     {
-        Adult,      // Взрослый
-        Child,      // Детский
-        Student,    // Студенческий
-        Family      // Семейный (2 взрослых + 2 детей)
+        Adult,
+        Child,
+        Student,
+        // Семейный билет рассчитан на 2 взрослых и 2 детей.
+        Family
     }
 }

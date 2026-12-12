@@ -4,18 +4,8 @@ using ZooTicketSystem.Models;
 
 namespace ZooTicketSystem.Services
 {
-    /// <summary>
-    /// Специализированный сервис для генерации итоговых текстовых документов (чеков/отчётов).
-    /// Единственная ответственность: форматирование и вёрстка строковых документов по покупке.
-    /// Выделен из ZooService согласно принципу единственной ответственности (SRP).
-    /// </summary>
     public class ReportGenerator : IReportGenerator
     {
-        /// <summary>
-        /// Генерирует форматированный текстовый чек-подтверждение покупки билетов.
-        /// </summary>
-        /// <param name="purchase">Покупка, для которой формируется документ.</param>
-        /// <returns>Строка с текстовым представлением чека подтверждения.</returns>
         public string GeneratePurchaseConfirmation(Purchase purchase)
         {
             if (purchase == null)

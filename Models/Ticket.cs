@@ -16,7 +16,7 @@ namespace ZooTicketSystem.Models
             {
                 throw new ArgumentException("Цена билета должна быть положительной");
             }
-            
+
             if (validDate < purchaseDate)
             {
                 throw new ArgumentException("Дата действия билета не может быть раньше даты покупки");
@@ -29,10 +29,7 @@ namespace ZooTicketSystem.Models
             Status = PurchaseStatus.Pending;
         }
 
-        /// <summary>
-        /// Обновляет статус билета.
-        /// Вызывается только из методов Purchase.Confirm() и Purchase.Cancel().
-        /// </summary>
+        // Статус изменяется только через Purchase.Confirm() или Purchase.Cancel().
         internal void SetStatus(PurchaseStatus status)
         {
             Status = status;
@@ -41,7 +38,8 @@ namespace ZooTicketSystem.Models
         public static decimal GetBasePriceByType(TicketType type)
         {
             decimal price;
-            
+
+            // Базовые тарифы: взрослый — 500 руб., детский — 250 руб., студенческий — 350 руб., семейный — 1500 руб.
             if (type == TicketType.Adult)
             {
                 price = 500m;
@@ -62,7 +60,7 @@ namespace ZooTicketSystem.Models
             {
                 throw new ArgumentException("Неизвестный тип билета");
             }
-            
+
             return price;
         }
 
@@ -84,7 +82,7 @@ namespace ZooTicketSystem.Models
             {
                 return "Использована";
             }
-            
+
             return "Неизвестно";
         }
 

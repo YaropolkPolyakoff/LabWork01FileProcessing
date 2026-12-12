@@ -5,11 +5,6 @@ using ZooTicketSystem.Services;
 
 namespace ZooTicketSystem.Utils
 {
-    /// <summary>
-    /// Координирует шаги бизнес-сценария бронирования билетов в зоопарк.
-    /// Presentation Layer: управляет последовательностью шагов бронирования,
-    /// напрямую использует ConsoleUI и обращается к бизнес-логике через интерфейсы.
-    /// </summary>
     public class BookingOrchestrator
     {
         private readonly string _animalListArgument;
@@ -29,11 +24,10 @@ namespace ZooTicketSystem.Utils
             _reportGenerator = reportGenerator ?? throw new ArgumentNullException(nameof(reportGenerator));
         }
 
-        /// <summary>
-        /// Запускает полный сценарий бронирования билетов.
-        /// </summary>
         public void Run()
         {
+            // Шаги выполняются строго последовательно: инициализация зоопарка, данные клиента,
+            // выбор билетов, создание транзакции, подтверждение оплаты, вывод результата.
             SetupZoo(_zooService);
             Customer buyer = GetCustomerFromConsole();
             List<Ticket> orderedTickets = SelectTicketsInteractively(_zooService);

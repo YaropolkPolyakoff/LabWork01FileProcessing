@@ -2,9 +2,6 @@ using System;
 
 namespace ZooTicketSystem.Models
 {
-    /// <summary>
-    /// Представляет животное в зоопарке
-    /// </summary>
     public class Animal
     {
         public string Name { get; private set; }
@@ -32,7 +29,9 @@ namespace ZooTicketSystem.Models
 
             Name = name;
             Species = species;
+            // При отсутствии среды обитания подставляется текст-заглушка вместо null.
             Habitat = habitat ?? "Не указано";
+            // При отсутствии описания подставляется текст-заглушка вместо null.
             Description = description ?? "Описание отсутствует";
             Age = age;
         }
