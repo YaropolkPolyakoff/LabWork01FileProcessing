@@ -10,6 +10,7 @@ namespace ZooTicketSystem
 
         static void Main(string[] inputArguments)
         {
+            // UTF-8 принудительно устанавливается для корректного отображения кириллицы в консоли.
             Console.OutputEncoding = System.Text.Encoding.UTF8;
 
             string animalListArgument = (inputArguments != null && inputArguments.Length > 0) ? inputArguments[0] : "";

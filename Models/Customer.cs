@@ -2,9 +2,6 @@ using System;
 
 namespace ZooTicketSystem.Models
 {
-    /// <summary>
-    /// Представляет покупателя билетов
-    /// </summary>
     public class Customer
     {
         public string Name { get; private set; }
@@ -18,13 +15,12 @@ namespace ZooTicketSystem.Models
             {
                 throw new ArgumentException("Имя покупателя не может быть пустым");
             }
-            
-            // Бизнес-правило 7: Валидация возраста (0-120 лет)
+
             if (age < 0)
             {
                 throw new ArgumentException("Возраст не может быть отрицательным");
             }
-            
+
             if (age > 120)
             {
                 throw new ArgumentException("Возраст не может превышать 120 лет");
@@ -38,17 +34,16 @@ namespace ZooTicketSystem.Models
             Name = name;
             Age = age;
             Email = email;
+            // При отсутствии телефона подставляется текст-заглушка вместо null.
             Phone = phone ?? "Не указан";
         }
 
-        /// <summary>
-        /// Возвращает социальную категорию клиента на основе его возраста.
-        /// Определение возрастной категории — исключительная обязанность сущности Customer.
-        /// </summary>
         public string GetAgeCategory()
         {
+            // Дети до 12 лет получают детскую льготу.
             if (Age < 12)
                 return "Ребенок";
+            // Посетители от 12 до 18 лет включительно считаются студентами.
             if (Age <= 18)
                 return "Студент";
             return "Взрослый";

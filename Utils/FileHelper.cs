@@ -9,17 +9,20 @@ namespace ZooTicketSystem.Utils
     {
         private static string[] AcquireTextContent(string location)
         {
+            // Файл читается в кодировке UTF-8 для корректной обработки кириллицы.
             return (File.ReadAllLines(location, System.Text.Encoding.UTF8));
         }
 
         private static bool ShouldProcessTextLine(string input)
         {
             string clean = input.Trim();
+            // Пустые строки и строки, начинающиеся с '#', считаются комментариями и пропускаются.
             return (clean.Length > 0 && !clean.StartsWith("#"));
         }
 
         private static Animal ParsePipeDelimitedAnimal(string input)
         {
+            // Поля записи разделяются символом '|' в порядке: имя, вид, среда, описание, возраст.
             string[] parts = input.Split('|');
             if (parts.Length < 5)
                 throw (new FormatException("Не все поля присутствуют: " + input));
@@ -78,6 +81,7 @@ namespace ZooTicketSystem.Utils
 
                 if (!File.Exists(filePath))
                 {
+                    // При отсутствии файла animals.txt используется встроенный список по умолчанию.
                     return GetDefaultAnimals();
                 }
 
@@ -87,6 +91,7 @@ namespace ZooTicketSystem.Utils
                 }
                 catch (Exception ex)
                 {
+                    // При любой ошибке чтения файла выполняется откат на стандартный список животных.
                     return GetDefaultAnimals();
                 }
             }
@@ -126,6 +131,7 @@ namespace ZooTicketSystem.Utils
                     Directory.CreateDirectory(directory);
                 }
 
+                // FileMode.Create перезаписывает файл, если он уже существует.
                 using (FileStream fs = new FileStream(filePath, FileMode.Create, FileAccess.Write))
                 using (StreamWriter writer = new StreamWriter(fs, System.Text.Encoding.UTF8))
                 {

@@ -3,16 +3,10 @@ using ZooTicketSystem.Models;
 
 namespace ZooTicketSystem.Services
 {
-    public class PricingService
     public class PricingService : IPricingService
-        /// <summary>
-        /// Вычисляет цену с учетом возрастной скидки
-        /// Бизнес-правило 1: Дети (до 12 лет) - 50% скидка
-        /// Бизнес-правило 2: Студенты (12-18 лет) - 30% скидка
-        /// </summary>
-        /// <param name="basePrice">Базовая цена билета</param>
-        /// <param name="customer">Покупатель</param>
-        /// <returns>Цена с учетом возрастной скидки</returns>
+    {
+        // Дети до 12 лет получают скидку 50% от базовой цены билета.
+        // Посетители от 12 до 18 лет включительно получают скидку 30%.
         public decimal CalculateDiscountedPrice(decimal basePrice, Customer customer)
         {
             decimal price = basePrice;
@@ -29,12 +23,7 @@ namespace ZooTicketSystem.Services
             return price;
         }
 
-        /// <summary>
-        /// Применяет оптовую скидку при групповой покупке
-        /// Бизнес-правило 3: Групповая скидка 20% при покупке 5+ билетов
-        /// </summary>
-        /// <param name="totalPrice">Общая сумма до скидки</param>
-        /// <param name="ticketCount">Количество билетов</param>
+        // При покупке от 5 билетов включительно применяется групповая скидка 20%.
         public decimal CalculateGroupDiscount(decimal totalPrice, int ticketCount)
         {
             if (ticketCount >= 5)
@@ -44,12 +33,7 @@ namespace ZooTicketSystem.Services
             return totalPrice;
         }
 
-        /// <summary>
-        /// Применяет наценку выходного дня
-        /// Бизнес-правило 4: Наценка 15% в выходные дни (суббота, воскресенье)
-        /// </summary>
-        /// <param name="price">Цена до наценки</param>
-        /// <param name="date">Дата посещения</param>
+        // В субботу и воскресенье к цене применяется наценка 15%.
         public decimal ApplyWeekendSurcharge(decimal price, DateTime date)
         {
             if (date.DayOfWeek == System.DayOfWeek.Saturday || 
@@ -60,32 +44,18 @@ namespace ZooTicketSystem.Services
             return price;
         }
 
-        /// <summary>
-        /// Вычисляет итоговую цену одного билета с учетом всех индивидуальных правил
-        /// (возрастная скидка + наценка выходного дня)
-        /// </summary>
-        /// <param name="ticket">Билет</param>
-        /// <param name="customer">Покупатель</param>
-        /// <returns>Итоговая цена билета</returns>
         private decimal CalculateTicketPrice(Ticket ticket, Customer customer)
         {
             decimal ticketPrice = ticket.BasePrice;
             
-            // Применяем возрастную скидку
+            // Сначала применяется возрастная скидка, затем поверх неё — наценка выходного дня.
             ticketPrice = CalculateDiscountedPrice(ticketPrice, customer);
             
-            // Применяем наценку выходного дня
             ticketPrice = ApplyWeekendSurcharge(ticketPrice, ticket.ValidDate);
             
             return ticketPrice;
         }
 
-        /// <summary>
-        /// Вычисляет промежуточную сумму для всех билетов
-        /// Атомарный метод: только перебор корзины и накопление суммы
-        /// </summary>
-        /// <param name="purchase">Покупка с билетами</param>
-        /// <returns>Промежуточная сумма</returns>
         private decimal CalculateSubtotal(Purchase purchase)
         {
             decimal subtotal = 0;
@@ -98,11 +68,6 @@ namespace ZooTicketSystem.Services
             return subtotal;
         }
 
-        /// <summary>
-        /// Валидирует итоговую цену
-        /// </summary>
-        /// <param name="totalPrice">Итоговая цена для проверки</param>
-        /// <exception cref="InvalidOperationException">Если цена отрицательная</exception>
         private void ValidateTotalPrice(decimal totalPrice)
         {
             if (totalPrice < 0)
@@ -111,12 +76,6 @@ namespace ZooTicketSystem.Services
             }
         }
 
-        /// <summary>
-        /// Вычисляет общую стоимость покупки
-        /// Метод-координатор: оркеструет вызовы атомарных методов
-        /// </summary>
-        /// <param name="purchase">Покупка</param>
-        /// <returns>Итоговая сумма покупки</returns>
         public decimal CalculateTotalPrice(Purchase purchase)
         {
             if (purchase == null)
@@ -124,16 +83,16 @@ namespace ZooTicketSystem.Services
                 throw new ArgumentException("Покупка не может быть null");
             }
             
-            // Шаг 1: Вычисляем промежуточную сумму (перебор корзины + индивидуальные правила)
+            // Шаг 1: суммируются цены всех билетов с учётом возрастных скидок и наценки выходного дня.
             decimal subtotal = CalculateSubtotal(purchase);
             
-            // Шаг 2: Применяем оптовый коэффициент (групповую скидку)
+            // Шаг 2: к итоговой сумме применяется групповая скидка при наличии условий.
             decimal totalPrice = CalculateGroupDiscount(subtotal, purchase.Tickets.Count);
             
-            // Шаг 3: Валидируем итоговую цену
+            // Шаг 3: проверяется корректность итоговой суммы перед возвратом.
             ValidateTotalPrice(totalPrice);
             
-            // Шаг 4: Округляем до 2 знаков после запятой
+            // Итоговая сумма округляется до 2 знаков после запятой для точности денежных расчётов.
             return Math.Round(totalPrice, 2);
         }
     }

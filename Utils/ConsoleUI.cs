@@ -9,6 +9,7 @@ namespace ZooTicketSystem.Utils
         public TicketType? ParseTicketTypeChoice(string input)
         {
             TicketType[] values = Enum.GetValues<TicketType>();
+            // Пользователь вводит число от 1 до N, индекс смещается на -1 для соответствия массиву.
             if (int.TryParse(input?.Trim(), out int index) && index >= 1 && index <= values.Length)
             {
                 return values[index - 1];

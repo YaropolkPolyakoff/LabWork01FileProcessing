@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using ZooTicketSystem.Models;
 
 namespace ZooTicketSystem.Services
@@ -67,6 +68,7 @@ namespace ZooTicketSystem.Services
         public Ticket CreateTicket(TicketType type)
         {
             DateTime issueDate = DateTime.Now;
+            // Билет действителен 7 дней с момента покупки.
             DateTime expiryDate = issueDate.AddDays(7);
             decimal price = Ticket.GetBasePriceByType(type);
             return new Ticket(type, price, issueDate, expiryDate);

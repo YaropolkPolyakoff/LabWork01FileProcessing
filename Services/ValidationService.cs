@@ -16,6 +16,7 @@ namespace ZooTicketSystem.Services
             {
                 throw new ArgumentException("Список билетов пуст");
             }
+            // За одну транзакцию разрешено приобрести не более 10 билетов.
             
             if (tickets.Count > 10)
             {
