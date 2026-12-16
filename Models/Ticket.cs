@@ -4,6 +4,11 @@ namespace ZooTicketSystem.Models
 {
     public class Ticket
     {
+        private const decimal AdultBasePrice = 500m;
+        private const decimal ChildBasePrice = 250m;
+        private const decimal TeenagerBasePrice = 350m;
+        private const decimal FamilyBasePrice = 1500m;
+
         public TicketType Type { get; private set; }
         public decimal BasePrice { get; private set; }
         public DateTime PurchaseDate { get; private set; }
@@ -29,7 +34,7 @@ namespace ZooTicketSystem.Models
             Status = PurchaseStatus.Pending;
         }
 
-        // Статус изменяется только через Purchase.Confirm() или Purchase.Cancel().
+        // Статус изменяется только внутри сборки при подтверждении заказа в Purchase.Confirm().
         internal void SetStatus(PurchaseStatus status)
         {
             Status = status;
@@ -37,53 +42,36 @@ namespace ZooTicketSystem.Models
 
         public static decimal GetBasePriceByType(TicketType type)
         {
-            decimal price;
-
-            // Базовые тарифы: взрослый — 500 руб., детский — 250 руб., студенческий — 350 руб., семейный — 1500 руб.
-            if (type == TicketType.Adult)
+            switch (type)
             {
-                price = 500m;
+                case TicketType.Adult:
+                    return AdultBasePrice;
+                case TicketType.Child:
+                    return ChildBasePrice;
+                case TicketType.Student:
+                    return TeenagerBasePrice;
+                case TicketType.Family:
+                    return FamilyBasePrice;
+                default:
+                    throw new ArgumentException("Неизвестный тип билета");
             }
-            else if (type == TicketType.Child)
-            {
-                price = 250m;
-            }
-            else if (type == TicketType.Student)
-            {
-                price = 350m;
-            }
-            else if (type == TicketType.Family)
-            {
-                price = 1500m;
-            }
-            else
-            {
-                throw new ArgumentException("Неизвестный тип билета");
-            }
-
-            return price;
         }
 
         public string GetStatusText()
         {
-            if (Status == PurchaseStatus.Pending)
+            switch (Status)
             {
-                return "Ожидает подтверждения";
+                case PurchaseStatus.Pending:
+                    return "Ожидает подтверждения";
+                case PurchaseStatus.Confirmed:
+                    return "Подтверждена";
+                case PurchaseStatus.Cancelled:
+                    return "Отменена";
+                case PurchaseStatus.Used:
+                    return "Использована";
+                default:
+                    return "Неизвестно";
             }
-            else if (Status == PurchaseStatus.Confirmed)
-            {
-                return "Подтверждена";
-            }
-            else if (Status == PurchaseStatus.Cancelled)
-            {
-                return "Отменена";
-            }
-            else if (Status == PurchaseStatus.Used)
-            {
-                return "Использована";
-            }
-
-            return "Неизвестно";
         }
 
         public override string ToString()

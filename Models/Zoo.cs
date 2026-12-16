@@ -5,6 +5,9 @@ namespace ZooTicketSystem.Models
 {
     public class Zoo
     {
+        private const int MinHour = 0;
+        private const int MaxHour = 23;
+
         public string Name { get; private set; }
         private readonly List<Animal> _animals;
         public IReadOnlyList<Animal> Animals => _animals;
@@ -20,14 +23,14 @@ namespace ZooTicketSystem.Models
                 throw new ArgumentException("Название зоопарка не может быть пустым");
             }
 
-            if (openingHour < 0 || openingHour > 23)
+            if (openingHour < MinHour || openingHour > MaxHour)
             {
-                throw new ArgumentException("Час открытия должен быть от 0 до 23");
+                throw new ArgumentException($"Час открытия должен быть от {MinHour} до {MaxHour}");
             }
 
-            if (closingHour < 0 || closingHour > 23)
+            if (closingHour < MinHour || closingHour > MaxHour)
             {
-                throw new ArgumentException("Час закрытия должен быть от 0 до 23");
+                throw new ArgumentException($"Час закрытия должен быть от {MinHour} до {MaxHour}");
             }
 
             if (closingHour <= openingHour)

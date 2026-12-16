@@ -7,6 +7,10 @@ namespace ZooTicketSystem.Models
 {
     public class Purchase
     {
+        private const int MaxTicketsPerPurchase = 10;
+        private const int RandomMinNumber = 1000;
+        private const int RandomMaxNumber = 9999;
+
         public Customer Customer { get; private set; }
         public List<Ticket> Tickets { get; private set; }
         public decimal TotalAmount { get; private set; }
@@ -26,10 +30,10 @@ namespace ZooTicketSystem.Models
                 throw new ArgumentException("Список билетов не может быть пустым");
             }
 
-            // За одну транзакцию разрешено приобрести не более 10 билетов.
-            if (tickets.Count > 10)
+            // За одну транзакцию разрешено приобрести не более MaxTicketsPerPurchase билетов.
+            if (tickets.Count > MaxTicketsPerPurchase)
             {
-                throw new ArgumentException("Нельзя купить более 10 билетов за одну покупку");
+                throw new ArgumentException($"Нельзя купить более {MaxTicketsPerPurchase} билетов за одну покупку");
             }
 
             if (string.IsNullOrWhiteSpace(confirmationNumber))
@@ -54,7 +58,7 @@ namespace ZooTicketSystem.Models
         {
             // Хеш GUID используется как начальное значение для Random, чтобы гарантировать уникальность номера заказа.
             Random random = new Random(Guid.NewGuid().GetHashCode());
-            return "ZOO-" + DateTime.Now.ToString("yyyyMMdd") + "-" + random.Next(1000, 9999);
+            return "ZOO-" + DateTime.Now.ToString("yyyyMMdd") + "-" + random.Next(RandomMinNumber, RandomMaxNumber);
         }
 
         public bool CanConfirm()
@@ -79,10 +83,10 @@ namespace ZooTicketSystem.Models
         public void Cancel()
         {
             if (Status == PurchaseStatus.Used)
-                throw new InvalidOperationException("Нельзя отменить использованную покупку");
             {
-
+                throw new InvalidOperationException("Нельзя отменить использованную покупку");
             }
+
             Status = PurchaseStatus.Cancelled;
             foreach (var ticket in Tickets)
             {

@@ -7,27 +7,34 @@ namespace ZooTicketSystem.Utils
 {
     public class FileHelper
     {
+        private const int ExpectedFieldCount = 5;
+        private const char FieldDelimiter = '|';
+        private const string CommentPrefix = "#";
+        private const string DefaultAnimalsFileName = "animals.txt";
+
         private static string[] AcquireTextContent(string location)
         {
             // Файл читается в кодировке UTF-8 для корректной обработки кириллицы.
-            return (File.ReadAllLines(location, System.Text.Encoding.UTF8));
+            return File.ReadAllLines(location, System.Text.Encoding.UTF8);
         }
 
         private static bool ShouldProcessTextLine(string input)
         {
             string clean = input.Trim();
-            // Пустые строки и строки, начинающиеся с '#', считаются комментариями и пропускаются.
-            return (clean.Length > 0 && !clean.StartsWith("#"));
+            // Пустые строки и строки-комментарии пропускаются.
+            return clean.Length > 0 && !clean.StartsWith(CommentPrefix);
         }
 
         private static Animal ParsePipeDelimitedAnimal(string input)
         {
             // Поля записи разделяются символом '|' в порядке: имя, вид, среда, описание, возраст.
-            string[] parts = input.Split('|');
-            if (parts.Length < 5)
-                throw (new FormatException("Не все поля присутствуют: " + input));
+            string[] parts = input.Split(FieldDelimiter);
+            if (parts.Length < ExpectedFieldCount)
+            {
+                throw new FormatException("Не все поля присутствуют: " + input);
+            }
 
-            return (new Animal(parts[0].Trim(), parts[1].Trim(), parts[2].Trim(), parts[3].Trim(), int.Parse(parts[4].Trim())));
+            return new Animal(parts[0].Trim(), parts[1].Trim(), parts[2].Trim(), parts[3].Trim(), int.Parse(parts[4].Trim()));
         }
 
         public static List<Animal> ReadAnimalsFromFile(string filePath)
@@ -50,25 +57,25 @@ namespace ZooTicketSystem.Utils
                         continue;
                     }
 
-                        try
-                        {
-                            Animal parsedAnimal = ParsePipeDelimitedAnimal(rawLine.Trim());
-                            animals.Add(parsedAnimal);
-                        }
-
-                        catch (FormatException formatEx)
-                        {
+                    try
+                    {
+                        Animal parsedAnimal = ParsePipeDelimitedAnimal(rawLine.Trim());
+                        animals.Add(parsedAnimal);
+                    }
+                    catch (FormatException formatEx)
+                    {
                         throw new FormatException("Ошибка формата строки в файле животных: " + formatEx.Message, formatEx);
-                        }
                     }
                 }
-
+            }
             catch (IOException ioEx)
             {
-                throw (new IOException("Ошибка чтения файла: " + ioEx.Message, ioEx));
+                throw new IOException("Ошибка чтения файла: " + ioEx.Message, ioEx);
             }
+
             return animals;
-            }
+        }
+
         public static List<Animal> LoadAnimalsByType(string listType)
         {
             List<Animal> animals = new List<Animal>();
@@ -77,11 +84,10 @@ namespace ZooTicketSystem.Utils
 
             if (normalizedType == "zoo" || normalizedType == "full" || normalizedType == "зоопарк")
             {
-                string filePath = "animals.txt";
+                string filePath = DefaultAnimalsFileName;
 
                 if (!File.Exists(filePath))
                 {
-                    // При отсутствии файла animals.txt используется встроенный список по умолчанию.
                     return GetDefaultAnimals();
                 }
 
@@ -89,7 +95,7 @@ namespace ZooTicketSystem.Utils
                 {
                     animals = ReadAnimalsFromFile(filePath);
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     // При любой ошибке чтения файла выполняется откат на стандартный список животных.
                     return GetDefaultAnimals();
@@ -111,6 +117,7 @@ namespace ZooTicketSystem.Utils
             animals.Add(new Animal("Пингвин Коля", "Пингвин императорский", "Антарктида", "Смешной птиц", 3));
             return animals;
         }
+
         public static void WriteOutputToFile(string filePath, string content)
         {
             if (string.IsNullOrWhiteSpace(filePath))
@@ -123,25 +130,17 @@ namespace ZooTicketSystem.Utils
                 throw new ArgumentNullException(nameof(content), "Содержимое для записи не может быть ничто.");
             }
 
-            try
+            string directory = Path.GetDirectoryName(filePath);
+            if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
             {
-                string directory = Path.GetDirectoryName(filePath);
-                if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
-                {
-                    Directory.CreateDirectory(directory);
-                }
-
-                // FileMode.Create перезаписывает файл, если он уже существует.
-                using (FileStream fs = new FileStream(filePath, FileMode.Create, FileAccess.Write))
-                using (StreamWriter writer = new StreamWriter(fs, System.Text.Encoding.UTF8))
-                {
-                    writer.Write(content);
-                }
-
+                Directory.CreateDirectory(directory);
             }
-            catch (Exception ex)
+
+            // FileMode.Create перезаписывает файл, если он уже существует.
+            using (FileStream fs = new FileStream(filePath, FileMode.Create, FileAccess.Write))
+            using (StreamWriter writer = new StreamWriter(fs, System.Text.Encoding.UTF8))
             {
-                throw;
+                writer.Write(content);
             }
         }
     }
