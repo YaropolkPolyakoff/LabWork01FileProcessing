@@ -9,7 +9,9 @@ namespace ZooTicketSystem.Services
         public string GeneratePurchaseConfirmation(Purchase purchase)
         {
             if (purchase == null)
+            {
                 throw new ArgumentException("Покупка не может быть null");
+            }
 
             StringBuilder sb = new StringBuilder();
             sb.AppendLine("╔════════════════════════════════════════════════════════════╗");

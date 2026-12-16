@@ -4,6 +4,11 @@ namespace ZooTicketSystem.Models
 {
     public class Customer
     {
+        private const int MinAge = 0;
+        private const int MaxAge = 120;
+        private const int ChildMaxAge = 12;
+        private const int StudentMaxAge = 18;
+
         public string Name { get; private set; }
         public int Age { get; private set; }
         public string Email { get; private set; }
@@ -16,14 +21,14 @@ namespace ZooTicketSystem.Models
                 throw new ArgumentException("Имя покупателя не может быть пустым");
             }
 
-            if (age < 0)
+            if (age < MinAge)
             {
                 throw new ArgumentException("Возраст не может быть отрицательным");
             }
 
-            if (age > 120)
+            if (age > MaxAge)
             {
-                throw new ArgumentException("Возраст не может превышать 120 лет");
+                throw new ArgumentException($"Возраст не может превышать {MaxAge} лет");
             }
 
             if (string.IsNullOrWhiteSpace(email))
@@ -40,12 +45,18 @@ namespace ZooTicketSystem.Models
 
         public string GetAgeCategory()
         {
-            // Дети до 12 лет получают детскую льготу.
-            if (Age < 12)
+            // Дети до ChildMaxAge лет получают детскую льготу.
+            if (Age < ChildMaxAge)
+            {
                 return "Ребенок";
-            // Посетители от 12 до 18 лет включительно считаются студентами.
-            if (Age <= 18)
+            }
+
+            // Посетители от ChildMaxAge до StudentMaxAge лет включительно считаются студентами.
+            if (Age <= StudentMaxAge)
+            {
                 return "Студент";
+            }
+
             return "Взрослый";
         }
     }
